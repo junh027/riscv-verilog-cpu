@@ -14,18 +14,29 @@ module alu_tb;
     );
 
 /* 
-We will test whether our ALU porperly comput 10+5=15
+We will test whether our ALU works properly
 */
     initial begin
+        //Testing addition
         a = 32'd10;
         b = 32'd5;
         alu_control = 4'b0000;
 
         #10;
         if (result !== 32'd15)
-            $display("Test 1 Failed");
+            $display("Addtion Test Failed");
         else
-            $display("Test 1 Passed");
+            $display("Addition Test Passed");
+
+        //Testing subtraction
+        a = 32'd10;
+        b = 32'd5;
+        alu_control = 4'b0001;
+        #10
+        if (result !== 32'd5)
+            $display("Subtraction Test Failed");
+        else
+            $display("Subtraction Test Passed");
 
         $finish;
 end
