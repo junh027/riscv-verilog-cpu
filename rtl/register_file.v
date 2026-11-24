@@ -20,7 +20,7 @@ module register_file (
     input wire [31:0] write_data, //The new data (32-bit value) we want to store
 
     output wire [31:0] read_data1, //The value retrieved from the selected register
-    output wire [31:0] read_data2,
+    output wire [31:0] read_data2
 );
 
 /*
