@@ -76,14 +76,52 @@ module register_file_tb;
         write_address = 5'b0;
         write_data = 32'd1;
         read_address1 = 5'b0;
+        read_address2 = 5'b0; //check both read ports 
         
         #10
-        $display("Register x0: %0d", read_data1);
+        $display("Register x0: x%0d", read_address1, read_data1);
+        $display("Register x0: x%0d", read_address2, read_data2);
 
-        if (read_data1 ==== 32'd0)
-            $display("x0 protections succeeded");
+        if (read_data1 === 32'd0 && read_data2 === 32'd0)
+            $display("Both read ports show x0 protection succeeded");
         else 
             $display("x0 protection failed");
+        
+        //test 5: changes should only happen on the rising clock edge 0->1
+        write_enable = 1'b1;
+        write_address = 5'd5;
+        write_data = 32'd27;
+        read_address1 = 5'd5;
+
+        #1
+        $display("At 36ns (1), x5 = %0d", read_data1);//currently at 1, x5 should remain 67 as before
+        if (read_data1 === 27)
+            $display("Register update timing incorrect");
+        else
+            #5
+            $display("At 41ns (0), x5 = %0d", read_data1);//currently at 0, x5 should remain 67
+            if (read_data1 === 27)
+                $display("Register update timing incorrect");
+            else
+                #5
+                $display("At 46ns (1), x5 = %0d", read_data1);//currently at 1, rising clock edge occurred so x5 should change to 27
+
+        //test 6: ensuring registers update independently
+        write_enable = 1'd1;
+        write_address = 5'd2;
+        write_data = 32'd72;
+        read_address1 = 5'd2;
+        read_address2 = 5'd5;
+        
+        #10
+        $display("Register x2: %0d", read_data1);
+        $display("Register x5: %0d", read_data2);
+
+        if (read_data1 === 72 && read_data2 === 27)
+            $display("Registers successfully functioning independently");
+        else   
+            $display("Registers failed to function independently");
+
         $finish;
     end
 
