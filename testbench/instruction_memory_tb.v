@@ -1,17 +1,48 @@
-/* 
-Instead of manually telling our CPU what to do through testbenches, 
-instruction memory allows our CPu to execute a program autonomously
-Instruction is a wire (not reg), since we use continuous assigment 
-to output the instructions stored at the supplied address
-Instruction memory doesn't require a clock input since the contents follow a clock
-Adding a clock would just create double waiting
+/*
+Verifying that our instruction memory module 
+works as intended
 */
 
-module instruction_memory(
-    input wire [31:0] address,
-    output wire [31:0] instruction,
-);
-    //creating the memory (an array)
-    reg [31:0] memory [0:255];//array with 256 elements and each element containing 32 bits (the instructions)
-    assign instruction = memory[address >> 2];//>> does a logical right shift by 2, which is integer division by 4 (our program counter increments in 4s)
+`timescale 1ns/1ps
+
+module instruction_memory_tb;
+    reg [31:0] address;
+    wire [31:0] instruction;
+
+    instruction_memory dut(
+        .address(address),
+        .instruction(instruction)
+    );
+
+    initial begin
+        //test 1: loading up the program and mapping to address
+        address = 32'd0; //calling instruction from 32'd0
+        #1;
+
+        $display("Address = %0d, Instruction = %h", address, instruction);
+        
+        if (instruction === 32'h002081B3)
+            $display("32'd0 correctly mapped");
+        else 
+            $display("Failed to map to 32'd0");
+
+        address = 32'd8; 
+        #1;
+        $display("Address = %0d, Instruction = %h", address, instruction);
+
+        if (instruction === 32'h0041f2b3)
+            $display("32'8 correctly mapped");
+        else
+            $display("Failed to map to 32'd8");
+
+        address = 32'd4;
+        #1;
+        $display("Address = %0d, Instruction = %h", address, instruction);
+        if (instruction === 32'h40218233)
+            $display("32'd4 correctly mapped");
+        else
+            $display("Failed to map to 32'd4");
+
+        $finish;
+    end
 endmodule
