@@ -16,6 +16,24 @@ rs1: Source register 1; Register containing the first operand
 rs2: Source register 2; Register containing the second operand
 funct3: Function field (3bit); Identifies the specific operation
 funct7: Function field (7bit); Further distinguishes between operation
+
+I-type: Functions including 1 register value and new, "immediate" value
+31---20, 19---15, 14---12, 11----7, 6----0
+ 12 bit  5 bit     3 bit    5 bit    7 bit
+imm[11:0] rs1      funct3     rd    opcode  
+imm[11:0]: Immediate bits; Encoding a constant value directly into the instruction
+
+S-type: Used to store data from register into data memory
+    SB: Store bit (8 bits)
+    SH: Store halfword (16bits)
+    SW: Store word (32 bits)
+31---25, 24---20, 19---15, 14---12, 11---7, 6---0
+ 7 bits   5 bits   5 bits   3 bits  5 bits  7 bits
+imm[11:5]  rs2      rs1    funct3  imm[4:0]  opcode
+rs1: Register with the base memory address
+rs2: Regster with the data that will be stored
+imm[11:5]: Upper 7 bits of the immediate
+imm[4:0]: Lower 5 bits of the immedate
 */
 
 module instruction_decoder(
