@@ -34,6 +34,19 @@ rs1: Register with the base memory address
 rs2: Regster with the data that will be stored
 imm[11:5]: Upper 7 bits of the immediate
 imm[4:0]: Lower 5 bits of the immedate
+
+B-type: Used for conditional branching- allows CPU to change which instruction it executes
+Branching: How a CPU makes decisions about which instruction to execute next
+    BEQ: Branch if equal; rs1 == rs2
+        ex) BEQ x1, x2, 16: If x1=x2, PC_next = PC_current + 16 ;; if x1!=x2, PC_next = PC_current + 4 (default)
+    BNE: Branch if not equal; rs1 != rs2
+    BLT: Branch if less than; rs1 < rs2 (signed)
+    BGE: Branch if greater/equal; rs1 >= rs2
+    BLTU: Branch if less than (unsigned); rs1 < rs2 (unsigned)
+    BGEU: Branch if greater/equal (unsigned); rs1 >= rs2 (unsigned)
+  31     , 30---25, 24---20; 19---15, 14---12, 11---8,   7    , 6---0
+imm[12]   imm[10:5]   rs2      rs2    funct3  imm[4:1] imm[11]  opcode
+
 */
 
 module instruction_decoder(
