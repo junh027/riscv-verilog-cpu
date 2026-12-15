@@ -27,6 +27,10 @@ S-type: Used to store data from register into data memory
     SB: Store bit (8 bits)
     SH: Store halfword (16bits)
     SW: Store word (32 bits)
+        ex) SW x3, x1, 100: 1. Read the contents of x1
+                            2. Extract the immediate (100)
+                            3. Calculate the destination memory address (x1+100)
+                            4. Read and store the contens of x3 in data memory address
 31---25, 24---20, 19---15, 14---12, 11---7, 6---0
  7 bits   5 bits   5 bits   3 bits  5 bits  7 bits
 imm[11:5]  rs2      rs1    funct3  imm[4:0]  opcode
@@ -46,7 +50,26 @@ Branching: How a CPU makes decisions about which instruction to execute next
     BGEU: Branch if greater/equal (unsigned); rs1 >= rs2 (unsigned)
   31     , 30---25, 24---20; 19---15, 14---12, 11---8,   7    , 6---0
 imm[12]   imm[10:5]   rs2      rs2    funct3  imm[4:1] imm[11]  opcode
+The immediate bits are: 
+imm[12], imm[11], imm[10:5], imm[4:1], imm[0]
+    -> imm[0] is always 0 because branch offsets are always encoded in multiple of 2 bytes
+Forward branching is positive, backward branching is negative
+    -> The sign bit must be replicated to ensure sign is always correct
 
+U-type: Used when we want an immediate larger than the 12-bit immediate space available for I-type instructions
+     31--12     , 11--7, 6--0
+20-bit immediate   rd   opcode
+Types of U-Type: 
+    LUI (Load Upper Immediate): 20-bit immediate followed by 12 bits of zero
+        Equivalent to multiplying by 2^12
+    AUIPC (Add Upper Immediate to PC): Stores the expanded immediate in the destination register
+
+J-type: Used for performing unconditional jumps in the PC
+    JAL (Jump and Link): Unconditional jump to a PC of our choice, then returning/linking to the subsequent PC
+        ex) JAL x1, 20: 1. Updates PC using the immediate (next=current+20)
+                        2. Stores the address of the next instruction in the destination register (x1 = current+4)
+  31,    30--21,    20,     19--12,  11--7, 6--0
+imm[20] imm[10:1] imm[11] imm[19:12]  rd   opcode
 */
 
 module instruction_decoder(
